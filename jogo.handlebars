@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fazenda Sustentável | Progressão por Estrelas</title>
+  <!-- Fonte elegante -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Ícones -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      /* Nova paleta profissional */
+      --bg-gradient: linear-gradient(135deg, #f0f9ff, #f5f0e6);
+      --card-bg: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+      --soil-light: #d7ccc8;
+      --soil: #a1887f;
+      --soil-dark: #795548;
+      --plant: #2e7d32;
+      --shadow-sm: 0 2px 6px rgba(0,0,0,0.06);
+      --shadow-md: 0 6px 16px rgba(0,0,0,0.08);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-light: #64748b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      padding: 24px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: var(--text-light);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: var(--shadow-lg);
+      padding: 32px;
+      margin-bottom: 30px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+    }
+
+    /* Tela inicial */
+    #inicio {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .avatar {
+      font-size: 90px;
+      margin: 24px 0;
+      background: linear-gradient(135deg, var(--primary), var(--plant));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      padding: 16px 40px;
+      font-size: 1.15rem;
+      border-radius: 60px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-md);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn:active {
+      transform: scale(1.01);
+    }
+
+    /* Jogo */
+    #jogo { display: none; }
+
+    .progress-bar {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px 0 28px;
+    }
+
+    .star {
+      font-size: 32px;
+      color: #cbd5e1;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    }
+
+    .star.active {
+      color: var(--warning);
+      text-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
+      transform: scale(1.15);
+    }
+
+    .stage-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--primary), var(--plant));
+      color: white;
+      padding: 6px 18px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border-radius: 20px;
+      padding: 18px 22px;
+      min-width: 130px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      transition: transform 0.2s;
+    }
+
+    .stat-box:hover {
+      transform: translateY(-3px);
+    }
+
+    .stat-label {
+      font-size: 0.95rem;
+      color: var(--text-light);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .field {
+      height: 200px;
+      background: 
+        radial-gradient(circle at 30% 30%, rgba(161, 136, 127, 0.2) 0%, transparent 40%),
+        linear-gradient(to bottom, var(--soil-light), var(--soil));
+      border-radius: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 72px;
+      margin: 28px 0;
+      position: relative;
+      border: 2px solid var(--soil-dark);
+      overflow: hidden;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.08);
+      transition: all 0.5s ease;
+    }
+
+    .field::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 24px,
+          rgba(121, 85, 72, 0.04) 24px,
+          rgba(121, 85, 72, 0.04) 48px
+        );
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 16px;
+      margin: 28px 0;
+    }
+
+    .action-btn {
+      padding: 16px 12px;
+      border-radius: 20px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.25s cubic-bezier(0.2, 0, 0.2, 1);
+      color: white;
+      font-size: 0.95rem;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .action-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255,255,255,0.15);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .action-btn:hover::after {
+      opacity: 1;
+    }
+
+    .action-btn i { font-size: 1.9rem; }
+    .action-btn:hover { 
+      transform: translateY(-6px); 
+      box-shadow: var(--shadow-md);
+    }
+    .action-btn:active { transform: translateY(0); }
+    .action-btn:disabled { 
+      opacity: 0.55; 
+      cursor: not-allowed; 
+      transform: none; 
+    }
+
+    #aguaBtn { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    #sementeBtn { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    #fertiBtn { background: linear-gradient(135deg, #f97316, #ea580c); }
+    #insetBtn { background: linear-gradient(135deg, #6b7280, #4b5563); }
+    #colheitaBtn { background: linear-gradient(135deg, #2e7d32, #1b5e20); }
+    #sateliteBtn { 
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed); 
+      margin-top: 20px; 
+      padding: 16px;
+      font-size: 1.1rem;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 320px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .alert {
+      padding: 16px;
+      border-radius: 18px;
+      margin: 22px 0;
+      text-align: center;
+      font-weight: 600;
+      display: none;
+      border-left: 4px solid;
+      background: white;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .alert.success { background: #f0fdf4; color: #166534; border-left-color: var(--success); }
+    .alert.warning { background: #fffbeb; color: #92400e; border-left-color: var(--warning); }
+    .alert.error { background: #fef2f2; color: #b91c1c; border-left-color: var(--danger); }
+
+    .ndvi-panel {
+      background: #f8fafc;
+      border-radius: 22px;
+      padding: 26px;
+      margin-top: 28px;
+      display: none;
+      border: 1px solid #dbeafe;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ndvi-panel h3 {
+      margin-bottom: 16px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ndvi-bar {
+      height: 30px;
+      background: linear-gradient(to right, 
+        #5d4037 0%,     /* seco */
+        #8d6e63 20%, 
+        #a1887f 40%, 
+        #81c784 60%,    /* saudável */
+        #4caf50 80%, 
+        #2e7d32 100%);  /* ótimo */
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 16px 0;
+      position: relative;
+      box-shadow: inset 0 0 8px rgba(0,0,0,0.1);
+    }
+
+    .ndvi-fill {
+      height: 100%;
+      width: 10%;
+      background: rgba(255,255,255,0.4);
+      border-radius: 16px;
+      transition: width 0.8s cubic-bezier(0.2, 0.8, 0.4, 1);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 35px;
+      color: var(--text-light);
+      font-size: 0.95rem;
+      padding: 20px;
+    }
+
+    @media (max-width: 650px) {
+      .field { height: 160px; font-size: 56px; }
+      header h1 { font-size: 2.0rem; }
+      .stat-box { min-width: 110px; padding: 14px 16px; }
+      .star { font-size: 28px; }
+      .btn { padding: 14px 30px; font-size: 1.05rem; }
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 24px 20px; }
+      .field { height: 140px; font-size: 48px; }
+      .actions { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TELA INICIAL -->
+    <div id="inicio" class="card">
+      <header>
+        <h1>🌱 Fazenda Sustentável</h1>
+        <p>Progrida por estágios, ganhe estrelas e domine a agricultura inteligente com dados de satélite</p>
+      </header>
+      <div class="avatar">
+        <i class="fas fa-leaf"></i>
+      </div>
+      <p>Herde uma fazenda no sertão. Use tecnologia para vencer a seca e prosperar!</p>
+      <button class="btn" onclick="startGame()">
+        <i class="fas fa-play"></i> Começar Aventura
+      </button>
+      <p style="margin-top: 24px; font-size: 0.95rem; color: var(--text-light);">
+        💎 Totalmente gratuito • Sem anúncios • Funciona offline • Inspirado na NASA e Copernicus
+      </p>
+    </div>
+
+    <!-- JOGO -->
+    <div id="jogo" class="card">
+      <div class="alert" id="gameAlert"></div>
+
+      <!-- Estrelas (estágios) -->
+      <div class="progress-bar" id="stars">
+        <div class="star" id="star1">★</div>
+        <div class="star" id="star2">★</div>
+        <div class="star" id="star3">★</div>
+        <div class="star" id="star4">★</div>
+      </div>
+      <div style="text-align: center; margin-bottom: 20px;">
+        <span class="stage-badge" id="stageLabel">Estágio: Básico</span>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Água</div>
+          <div class="stat-value" id="aguaStat">50</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Estrelas</div>
+          <div class="stat-value" id="estrelasStat">★</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Dia</div>
+          <div class="stat-value" id="diaStat">1</div>
+        </div>
+      </div>
+
+      <!-- Campo -->
+      <div class="field" id="campo">
+        🏜️
+      </div>
+
+      <!-- Ações -->
+      <div class="actions">
+        <button class="action-btn" id="aguaBtn" onclick="acao('agua')">
+          <i class="fas fa-tint"></i> Água
+        </button>
+        <button class="action-btn" id="sementeBtn" onclick="acao('semente')">
+          <i class="fas fa-seedling"></i> Sementes
+        </button>
+        <button class="action-btn" id="fertiBtn" onclick="acao('fertilizante')">
+          <i class="fas fa-vial"></i> Fertilizante
+        </button>
+        <button class="action-btn" id="insetBtn" onclick="acao('inseticida')">
+          <i class="fas fa-bug"></i> Inseticida
+        </button>
+        <button class="action-btn" id="colheitaBtn" onclick="acao('colheita')">
+          <i class="fas fa-spa"></i> Colher
+        </button>
+      </div>
+
+      <button class="btn" id="sateliteBtn" onclick="abrirNDVI()">
+        <i class="fas fa-satellite"></i> Analisar com Satélite (NDVI)
+      </button>
+
+      <!-- Painel NDVI -->
+      <div class="ndvi-panel" id="ndviPanel">
+        <h3><i class="fas fa-chart-line"></i> Dados de Vegetação (NDVI)</h3>
+        <p>Índice atual: <strong id="ndviValor">0.10</strong></p>
+        <div class="ndvi-bar">
+          <div class="ndvi-fill" id="ndviBar"></div>
+        </div>
+        <p id="ndviMensagem">Solo seco. Plantação em estresse hídrico.</p>
+      </div>
+    </div>
+
+    <footer>
+      <p>© 2025 Fazenda Sustentável • Jogo educativo gratuito • Inspirado em dados da NASA Earthdata e Copernicus</p>
+    </footer>
+  </div>
+
+  <!-- Script mantido exatamente como antes (não alterado) -->
+  <script>
+    // (Seu script JavaScript permanece 100% igual aqui)
+    const jogo = {
+      dia: 1,
+      agua: 50,
+      estrelas: 1,
+      colheitasBemSucedidas: 0,
+      ndviHistorico: [],
+      planta: {
+        estado: 'vazio',
+        regada: false,
+        fertilizada: false,
+        pragas: false,
+        diasSemAgua: 0,
+        cultura: null
+      },
+      ativo: false,
+      alertaTimeout: null
+    };
+
+    const ESTAGIOS = [
+      { nome: 'Básico', estrelas: 1, cultura: 'milho' },
+      { nome: 'Intermediário', estrelas: 2, cultura: 'feijao' },
+      { nome: 'Avançado', estrelas: 3, cultura: 'mandioca' },
+      { nome: 'Especialista', estrelas: 4, cultura: 'cafe' }
+    ];
+
+    function startGame() {
+      document.getElementById('inicio').style.display = 'none';
+      document.getElementById('jogo').style.display = 'block';
+      jogo.ativo = true;
+      atualizarTela();
+      cicloDia();
+    }
+
+    function cicloDia() {
+      if (!jogo.ativo) return;
+      setTimeout(() => {
+        avancarDia();
+        if (jogo.ativo) cicloDia();
+      }, 20000);
+    }
+
+    function avancarDia() {
+      jogo.dia++;
+      if (Math.random() > 0.9) {
+        jogo.agua = Math.min(100, jogo.agua + 25);
+        mostrarAlerta('🌧️ Chuva! +25 de água!', 'success');
+      }
+      const p = jogo.planta;
+      if (p.estado !== 'vazio' && p.estado !== 'seca') {
+        if (!p.regada) {
+          p.diasSemAgua++;
+          if (p.diasSemAgua >= 2) {
+            p.estado = 'seca';
+            mostrarAlerta('⚠️ Sua plantação secou!', 'error');
+          }
+        } else {
+          p.diasSemAgua = 0;
+          if (p.estado === 'semente') p.estado = 'broto';
+          else if (p.estado === 'broto' && p.fertilizada) p.estado = 'adulta';
+        }
+        if (p.estado === 'adulta' && !p.pragas && Math.random() > 0.8) {
+          p.pragas = true;
+          mostrarAlerta('🐞 Pragas detectadas!', 'warning');
+        }
+      }
+      p.regada = false;
+      atualizarTela();
+      verificarFim();
+    }
+
+    function acao(tipo) {
+      const p = jogo.planta;
+      let sucesso = false;
+      switch(tipo) {
+        case 'agua':
+          if (jogo.agua <= 0) return mostrarAlerta('❌ Sem água!', 'error');
+          if (p.estado === 'vazio') return mostrarAlerta('Plante sementes primeiro!', 'warning');
+          jogo.agua -= 10;
+          p.regada = true;
+          mostrarAlerta('💧 Regado com sucesso!', 'success');
+          sucesso = true;
+          break;
+        case 'semente':
+          if (p.estado !== 'vazio' && p.estado !== 'seca') return mostrarAlerta('Espere colher ou secar!', 'warning');
+          Object.assign(p, {
+            estado: 'semente',
+            regada: false,
+            fertilizada: false,
+            pragas: false,
+            diasSemAgua: 0,
+            cultura: getCulturaAtual()
+          });
+          mostrarAlerta(`🌱 Semeando ${p.cultura}...`, 'success');
+          sucesso = true;
+          break;
+        case 'fertilizante':
+          if (p.estado === 'vazio') return mostrarAlerta('Nada para fertilizar!', 'warning');
+          p.fertilizada = true;
+          mostrarAlerta('🧪 Crescimento acelerado!', 'success');
+          sucesso = true;
+          break;
+        case 'inseticida':
+          if (!p.pragas) return mostrarAlerta('Nenhuma praga!', 'warning');
+          p.pragas = false;
+          mostrarAlerta('🐞 Pragas eliminadas!', 'success');
+          sucesso = true;
+          break;
+        case 'colheita':
+          if (p.estado !== 'adulta') return mostrarAlerta('Ainda não está pronta!', 'warning');
+          const valorBase = { milho: 50, feijao: 65, mandioca: 80, cafe: 120 }[p.cultura] || 50;
+          let valor = valorBase;
+          if (p.fertilizada) valor = Math.floor(valor * 1.3);
+          if (!p.pragas) valor = Math.floor(valor * 1.15);
+          jogo.colheitasBemSucedidas++;
+          p.estado = 'vazio';
+          mostrarAlerta(`✅ Colheita de ${p.cultura}! +${valor}`, 'success');
+          if (jogo.colheitasBemSucedidas === 1 && jogo.estrelas < 2) {
+            mudarEstrelas(2);
+          } else if (jogo.colheitasBemSucedidas >= 3 && jogo.estrelas < 3) {
+            mudarEstrelas(3);
+          }
+          sucesso = true;
+          break;
+      }
+      if (sucesso) atualizarTela();
+    }
+
+    function getCulturaAtual() {
+      if (jogo.estrelas >= 4) return 'cafe';
+      if (jogo.estrelas >= 3) return 'mandioca';
+      if (jogo.estrelas >= 2) return 'feijao';
+      return 'milho';
+    }
+
+    function abrirNDVI() {
+      const p = jogo.planta;
+      let ndvi = 0.1, msg = "Área sem vegetação.";
+      if (p.estado === 'vazio' || p.estado === 'seca') {
+        ndvi = p.estado === 'seca' ? 0.12 : 0.05;
+        msg = p.estado === 'seca' ? "Vegetação morta." : "Sem cultivo.";
+      } else if (p.estado === 'semente') {
+        ndvi = 0.25;
+        msg = "Germinação inicial.";
+      } else if (p.estado === 'broto') {
+        ndvi = p.regada ? 0.45 : 0.30;
+        msg = p.regada ? "Crescimento saudável." : "Estresse hídrico.";
+      } else if (p.estado === 'adulta') {
+        ndvi = p.regada ? (p.pragas ? 0.55 : 0.75) : (p.pragas ? 0.35 : 0.45);
+        if (p.regada && !p.pragas) msg = "Vegetação ótima!";
+        else if (p.pragas) msg = "Anomalias detectadas.";
+        else msg = "Estresse hídrico moderado.";
+      }
+      jogo.ndviHistorico.push(ndvi);
+      if (jogo.ndviHistorico.length > 3) jogo.ndviHistorico.shift();
+      if (jogo.estrelas < 4 && jogo.ndviHistorico.length === 3) {
+        const media = jogo.ndviHistorico.reduce((a,b) => a+b, 0) / 3;
+        if (media > 0.6) {
+          mudarEstrelas(4);
+        }
+      }
+      document.getElementById('ndviValor').textContent = ndvi.toFixed(2);
+      document.getElementById('ndviBar').style.width = (ndvi * 100) + '%';
+      document.getElementById('ndviMensagem').textContent = msg;
+      document.getElementById('ndviPanel').style.display = 'block';
+    }
+
+    function mudarEstrelas(novo) {
+      const anterior = jogo.estrelas;
+      jogo.estrelas = novo;
+      if (novo > anterior) {
+        const nome = ESTAGIOS.find(e => e.estrelas === novo).nome;
+        mostrarAlerta(`🏆 Parabéns! Você alcançou o estágio: ${nome}!`, 'success');
+        if (novo === 2) jogo.agua = Math.min(100, jogo.agua + 50);
+      }
+      atualizarTela();
+    }
+
+    function atualizarTela() {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`star${i}`).className = 
+          i <= jogo.estrelas ? 'star active' : 'star';
+      }
+      const estagio = ESTAGIOS.find(e => e.estrelas === jogo.estrelas);
+      document.getElementById('stageLabel').textContent = `Estágio: ${estagio.nome}`;
+      document.getElementById('aguaStat').textContent = jogo.agua;
+      document.getElementById('estrelasStat').textContent = '★'.repeat(jogo.estrelas);
+      document.getElementById('diaStat').textContent = jogo.dia;
+      const campo = document.getElementById('campo');
+      const p = jogo.planta;
+      if (p.estado === 'vazio') campo.innerHTML = '🏜️';
+      else if (p.estado === 'seca') campo.innerHTML = '🪵';
+      else if (p.estado === 'semente') campo.innerHTML = '🌱';
+      else if (p.estado === 'broto') campo.innerHTML = p.pragas ? '🐛🌿' : '🌿';
+      else if (p.estado === 'adulta') {
+        const icones = { milho: '🌽', feijao: '🫘', mandioca: '🍠', cafe: '☕' };
+        campo.innerHTML = p.pragas ? `🐛${icones[p.cultura] || '🌳'}` : (icones[p.cultura] || '🌳');
+      }
+    }
+
+    function mostrarAlerta(msg, tipo = 'error') {
+      const el = document.getElementById('gameAlert');
+      if (jogo.alertaTimeout) clearTimeout(jogo.alertaTimeout);
+      el.className = `alert ${tipo}`;
+      el.textContent = msg;
+      el.style.display = 'block';
+      jogo.alertaTimeout = setTimeout(() => {
+        el.style.display = 'none';
+      }, 4500);
+    }
+
+    function verificarFim() {
+      if (jogo.planta.estado === 'seca' && jogo.dia > 2) {
+        mostrarAlerta('💀 Game Over: Sua fazenda colapsou!', 'error');
+        jogo.ativo = false;
+        if (jogo.estrelas > 1) {
+          setTimeout(() => {
+            mudarEstrelas(jogo.estrelas - 1);
+            mostrarAlerta('📉 Você perdeu uma estrela. Tente novamente!', 'warning');
+          }, 2500);
+        }
+        setTimeout(() => {
+          if (confirm('Reiniciar o dia?')) {
+            jogo.dia = 1;
+            jogo.planta = { estado: 'vazio', regada: false, fertilizada: false, pragas: false, diasSemAgua: 0, cultura: null };
+            jogo.agua = jogo.estrelas >= 2 ? 100 : 50;
+            jogo.ativo = true;
+            atualizarTela();
+            cicloDia();
+          }
+        }, 4000);
+      }
+    }
+  </script>
+</body>
+</html>

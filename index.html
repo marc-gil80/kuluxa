@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KULUXA | Tecnologia para Florescer a Agricultura em Angola</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+   
+<script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2E7D32',
+                        primaryLight: '#4CAF50',
+                        secondary: '#FF9800',
+                        accent: '#2196F3',
+                        dark: '#1B5E20',
+                        light: '#E8F5E9'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .hero-bg {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2832&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .problem-card {
+            transition: all 0.3s ease;
+        }
+
+        .problem-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .timeline-item {
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background-color: #4CAF50;
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, -15px); }
+            100% { transform: translate(0, -0px); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .carousel {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .carousel-item {
+            flex: 0 0 auto;
+            width: 100%;
+            scroll-snap-align: start;
+        }
+
+        @media (min-width: 768px) {
+            .carousel-item {
+                width: 50%;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .carousel-item {
+                width: 33.333%;
+            }
+        }
+
+        .carousel::-webkit-scrollbar {
+            display: none;
+        }
+
+        .carousel {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .overlay-card {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .overlay-content {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .close-overlay {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .typewriter {
+            overflow: hidden;
+            border-right: .15em solid #4CAF50;
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: .15em;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #4CAF50; }
+        }
+
+        .rotate-3d {
+            transform-style: preserve-3d;
+            animation: rotate3d 10s infinite linear;
+        }
+
+        @keyframes rotate3d {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .bounce-in {
+            animation: bounceIn 1s;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.1); opacity: 0; }
+            60% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        /* Novos estilos para o nav melhorado */
+        .nav-scrolled {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-transparent {
+            background-color: transparent;
+            box-shadow: none;
+        }
+
+        .nav-link {
+            position: relative;
+            padding: 0.5rem 0;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #4CAF50;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .nav-link.active {
+            color: #4CAF50;
+            font-weight: 600;
+        }
+
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+
+        .hamburger-line {
+            transition: all 0.3s ease;
+        }
+
+        .hamburger.active .hamburger-line:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger.active .hamburger-line:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active .hamburger-line:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        .section-highlight {
+            position: relative;
+        }
+
+        .section-highlight::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.05) 0%, rgba(46, 125, 50, 0.05) 100%);
+            border-radius: 8px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .section-highlight.visible::before {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Splash Screen -->
+    <div id="splashScreen" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center">
+        <div class="text-center">
+            <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-primary flex items-center justify-center pulse">
+                <i class="fas fa-seedling text-white text-4xl"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-primary mb-2">KULUXA</h1>
+            <p class="text-gray-600 mb-8">Tecnologia para Florescer a Agricultura em Angola</p>
+            <div class="w-16 h-1 bg-primary mx-auto"></div>
+        </div>
+    </div>
+
+    <!-- Overlay Card -->
+    <div id="overlayCard" class="overlay-card">
+        <div class="overlay-content bounce-in">
+            <span class="close-overlay" onclick="closeOverlay()">&times;</span>
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-primary flex items-center justify-center">
+                <i class="fas fa-rocket text-white text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-dark mb-4">Bem-vindo à Revolução Agrícola!</h3>
+            <p class="text-gray-600 mb-6">A KULUXA está transformando a agricultura em Angola com tecnologia de ponta e dados da NASA. Junte-se a nós nessa jornada!</p>
+            <button onclick="closeOverlay()" class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-dark transition">Explorar Agora</button>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-40 transition-all duration-300 nav-transparent">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center">
+                <i class="fas fa-seedling text-primary text-2xl mr-2"></i>
+                <span class="text-xl font-bold text-primary">KULUXA</span>
+            </div>
+            
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex space-x-6">
+                <a href="#problemas" class="nav-link text-gray-700">Problemas & Soluções</a>
+                <a href="#funcionamento" class="nav-link text-gray-700">Como Funciona</a>
+                <a href="#impacto" class="nav-link text-gray-700">Impacto</a>
+                <a href="#futuro" class="nav-link text-gray-700">Futuro</a>
+            </div>
+            
+            <!-- Desktop Buttons -->
+            <div class="hidden md:flex space-x-4">
+                <button onclick="window.open('http://localhost:8081/da', '_blank');" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-dark transition">Dashboard</button>
+                <button onclick="window.open('http://localhost:8081/jogo', '_blank');" class="bg-secondary text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition">Jogar Agora</button>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden">
+                <button  title="Isto e um botao" id="mobileMenuButton" class="hamburger flex flex-col justify-center items-center w-8 h-8">
+                    <span class="hamburger-line bg-dark w-8 h-0.5 mb-1.5"></span>
+                    <span class="hamburger-line bg-dark w-8 h-0.5 mb-1.5"></span>
+                    <span class="hamburger-line bg-dark w-8 h-0.5"></span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="mobile-menu fixed top-0 left-0 w-full h-screen bg-white z-50 md:hidden">
+            <div class="container mx-auto px-4 py-8">
+                <div class="flex justify-between items-center mb-8">
+                    <div class="flex items-center">
+                        <i class="fas fa-seedling text-primary text-2xl mr-2"></i>
+                        <span class="text-xl font-bold text-primary">KULUXA</span>
+                    </div>
+                    <button title="Isto e um botao" id="closeMobileMenu" class="text-2xl text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="flex flex-col space-y-6 mb-8">
+                    <a href="#problemas" class="nav-link text-gray-700 text-lg" onclick="closeMobileMenu()">Problemas & Soluções</a>
+                    <a href="#funcionamento" class="nav-link text-gray-700 text-lg" onclick="closeMobileMenu()">Como Funciona</a>
+                    <a href="#impacto" class="nav-link text-gray-700 text-lg" onclick="closeMobileMenu()">Impacto</a>
+                    <a href="#futuro" class="nav-link text-gray-700 text-lg" onclick="closeMobileMenu()">Futuro</a>
+                </div>
+                
+                <div class="flex flex-col space-y-4">
+                    <button onclick="window.open('http://www.google.com', '_blank');" class="bg-primary text-white px-4 py-3 rounded-lg hover:bg-dark transition w-full" >Ver Soluções</button>
+                    <button class="bg-secondary text-white px-4 py-3 rounded-lg hover:bg-orange-600 transition w-full">Jogar Agora</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg text-white pt-32 pb-20 md:pt-40 md:pb-32">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 typewriter">KULUXA</h1>
+            <p class="text-xl md:text-2xl mb-10 max-w-3xl mx-auto">Tecnologia para florescer a agricultura em Angola <span class="text-primaryLight">🌱🚜</span></p>
+            <div class="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-6">
+                <button onclick="window.open('http://localhost:8081/da', '_blank');" class="bg-primary text-white px-8 py-3 rounded-lg text-lg font-medium hover:bg-dark transition transform hover:-translate-y-1">Dashboard</button>
+                <button onclick="window.open('http://localhost:8081/jogar', '_blank');"  class="bg-secondary text-white px-8 py-3 rounded-lg text-lg font-medium hover:bg-orange-600 transition transform hover:-translate-y-1">Jogar Agora</button>
+            </div>
+        </div>
+    </section>
+
+  
+<!-- Funcionamento -->
+<section id="funcionamento" class="py-20 bg-gradient-to-br from-light to-green-50 section-highlight">
+    <div class="container mx-auto px-4">
+        <h2 class="text-4xl font-bold text-center mb-4 text-dark">Como a Magia Acontece</h2>
+        <p class="text-xl text-gray-600 text-center mb-16 max-w-2xl mx-auto">
+            Do espaço para as mãos do agricultor: tecnologia que transforma dados em soluções práticas
+        </p>
+        
+        <div class="flex flex-col lg:flex-row items-center justify-between">
+            <!-- Lado Esquerdo - Visual Animado -->
+            <div class="lg:w-2/5 mb-12 lg:mb-0 relative">
+                <!-- Satélite Central com Animação Melhorada -->
+                <div class="relative mx-auto">
+                    <div class="w-80 h-80 mx-auto bg-gradient-to-br from-white to-blue-50 rounded-full shadow-2xl flex items-center justify-center floating">
+                        <div class="relative">
+                            <i class="fas fa-satellite text-7xl text-accent rotate-3d"></i>
+                            <div class="absolute -top-4 -right-4 w-8 h-8 bg-green-500 rounded-full animate-pulse"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Anéis Concêntricos Animados -->
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 border-4 border-primary/20 rounded-full animate-ping-slow"></div>
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 border-2 border-primary/30 rounded-full"></div>
+                    
+                    <!-- Linhas de Conexão -->
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                        <div class="w-64 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50"></div>
+                        <div class="w-1 h-64 bg-gradient-to-b from-transparent via-primary to-transparent opacity-50 -mt-64 ml-32"></div>
+                    </div>
+                </div>
+                
+                <!-- Elementos Flutuantes -->
+                <div class="absolute -top-4 -left-4 w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center shadow-lg floating-delay">
+                    <i class="fas fa-cloud-rain text-yellow-600 text-xl"></i>
+                </div>
+                <div class="absolute -bottom-4 -right-4 w-20 h-20 bg-green-100 rounded-full flex items-center justify-center shadow-lg floating-reverse">
+                    <i class="fas fa-seedling text-green-600 text-2xl"></i>
+                </div>
+                <div class="absolute top-1/4 -right-8 w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center shadow-lg floating-slow">
+                    <i class="fas fa-temperature-high text-blue-600 text-lg"></i>
+                </div>
+            </div>
+            
+            <!-- Lado Direito - Processo em Etapas -->
+            <div class="lg:w-1/2">
+                <div class="space-y-8">
+                    <!-- Etapa 1 -->
+                    <div class="group">
+                        <div class="flex items-start transform transition-all duration-500 group-hover:scale-105">
+                            <div class="relative">
+                                <div class="w-14 h-14 rounded-full bg-gradient-to-br from-primary to-primaryLight flex items-center justify-center text-white font-bold text-xl shadow-lg group-hover:shadow-xl transition-shadow">
+                                    1
+                                </div>
+                                <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-accent rounded-full flex items-center justify-center">
+                                    <i class="fas fa-satellite text-white text-xs"></i>
+                                </div>
+                            </div>
+                            <div class="ml-6 flex-1">
+                                <div class="bg-white rounded-2xl p-6 shadow-lg border-l-4 border-primary group-hover:shadow-xl transition-all duration-300">
+                                    <h3 class="font-bold text-xl mb-3 text-dark flex items-center">
+                                        Dados da NASA em Tempo Real
+                                        <span class="ml-2 text-sm bg-primary/10 text-primary px-2 py-1 rounded-full">Espaço</span>
+                                    </h3>
+                                    <p class="text-gray-600 mb-4">
+                                        Coletamos dados de satélite sobre <span class="font-semibold text-primary">chuvas, umidade do solo, temperatura</span> 
+                                        e saúde da vegetação diretamente das fontes da NASA.
+                                    </p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">Satélites</span>
+                                        <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">Sensores</span>
+                                        <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-medium">Dados em Tempo Real</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Etapa 2 -->
+                    <div class="group">
+                        <div class="flex items-start transform transition-all duration-500 group-hover:scale-105">
+                            <div class="relative">
+                                <div class="w-14 h-14 rounded-full bg-gradient-to-br from-primaryLight to-green-400 flex items-center justify-center text-white font-bold text-xl shadow-lg group-hover:shadow-xl transition-shadow">
+                                    2
+                                </div>
+                                <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-secondary rounded-full flex items-center justify-center">
+                                    <i class="fas fa-brain text-white text-xs"></i>
+                                </div>
+                            </div>
+                            <div class="ml-6 flex-1">
+                                <div class="bg-white rounded-2xl p-6 shadow-lg border-l-4 border-primaryLight group-hover:shadow-xl transition-all duration-300">
+                                    <h3 class="font-bold text-xl mb-3 text-dark flex items-center">
+                                        Inteligência KULUXA
+                                        <span class="ml-2 text-sm bg-primaryLight/10 text-primaryLight px-2 py-1 rounded-full">Processamento</span>
+                                    </h3>
+                                    <p class="text-gray-600 mb-4">
+                                        Nossos algoritmos transformam dados complexos em <span class="font-semibold text-primaryLight">recomendações simples e práticas</span> 
+                                        específicas para cada região e cultura.
+                                    </p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">Algoritmos IA</span>
+                                        <span class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm font-medium">Análise Local</span>
+                                        <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">Recomendações</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Etapa 3 -->
+                    <div class="group">
+                        <div class="flex items-start transform transition-all duration-500 group-hover:scale-105">
+                            <div class="relative">
+                                <div class="w-14 h-14 rounded-full bg-gradient-to-br from-secondary to-orange-400 flex items-center justify-center text-white font-bold text-xl shadow-lg group-hover:shadow-xl transition-shadow">
+                                    3
+                                </div>
+                                <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                                    <i class="fas fa-mobile-alt text-white text-xs"></i>
+                                </div>
+                            </div>
+                            <div class="ml-6 flex-1">
+                                <div class="bg-white rounded-2xl p-6 shadow-lg border-l-4 border-secondary group-hover:shadow-xl transition-all duration-300">
+                                    <h3 class="font-bold text-xl mb-3 text-dark flex items-center">
+                                        Agricultor Informado
+                                        <span class="ml-2 text-sm bg-secondary/10 text-secondary px-2 py-1 rounded-full">Ação</span>
+                                    </h3>
+                                    <p class="text-gray-600 mb-4">
+                                        Alertas via <span class="font-semibold text-secondary">SMS ou aplicativo</span> com instruções claras: 
+                                        "Regue amanhã" • "Plante milho" • "Alerta de praga".
+                                    </p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-medium">SMS</span>
+                                        <span class="bg-pink-100 text-pink-800 px-3 py-1 rounded-full text-sm font-medium">App Mobile</span>
+                                        <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-medium">Alertas</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Destaque Final -->
+                <div class="mt-8 bg-gradient-to-r from-primary/10 to-primaryLight/10 rounded-2xl p-6 border border-primary/20">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-md mr-4">
+                            <i class="fas fa-bolt text-yellow-500 text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-dark">Tecnologia que Entende a Realidade</h4>
+                            <p class="text-gray-600 text-sm">Soluções que funcionam mesmo com internet limitada e dispositivos simples</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+@keyframes ping-slow {
+    0% {
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 0;
+    }
+}
+
+.animate-ping-slow {
+    animation: ping-slow 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.floating-delay {
+    animation: floating 3s ease-in-out 0.5s infinite;
+}
+
+.floating-reverse {
+    animation: floating 3s ease-in-out 1s infinite reverse;
+}
+
+.floating-slow {
+    animation: floating 4s ease-in-out 0.2s infinite;
+}
+
+@keyframes floating {
+    0% { transform: translate(0, 0px); }
+    50% { transform: translate(0, -15px); }
+    100% { transform: translate(0, -0px); }
+}
+
+.rotate-3d {
+    animation: rotate3d 8s infinite linear;
+}
+
+@keyframes rotate3d {
+    0% { transform: rotateY(0deg); }
+    100% { transform: rotateY(360deg); }
+}
+</style>
+
+    <!-- Impacto -->
+<!-- Impacto -->
+<section id="impacto" class="py-16 bg-white section-highlight">
+    <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-4 text-dark">Potencial de Impacto da KULUXA</h2>
+        <p class="text-lg text-gray-600 text-center mb-12 max-w-3xl mx-auto">
+            Com base em dados da NASA e tecnologias similares implementadas globalmente, 
+            projetamos estes impactos transformadores para a agricultura angolana
+        </p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Eficiência na Irrigação -->
+            <div class="text-center fade-in">
+                <div class="relative w-24 h-24 mx-auto mb-4">
+                    <div class="absolute inset-0 rounded-full bg-primaryLight opacity-20"></div>
+                    <div class="w-24 h-24 rounded-full bg-primaryLight flex items-center justify-center relative z-10">
+                        <i class="fas fa-tint text-white text-3xl"></i>
+                    </div>
+                    <div class="absolute -top-2 -right-2 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                        <span class="text-white text-sm font-bold">+</span>
+                    </div>
+                </div>
+            
+                <p class="text-gray-600 font-medium">Eficiência na Irrigação</p>
+                <p class="text-sm text-gray-500 mt-2">Uso mais inteligente da água com dados de satélite</p>
+            </div>
+            
+            <!-- Aumento de Produtividade -->
+            <div class="text-center fade-in">
+                <div class="relative w-24 h-24 mx-auto mb-4">
+                    <div class="absolute inset-0 rounded-full bg-secondary opacity-20"></div>
+                    <div class="w-24 h-24 rounded-full bg-secondary flex items-center justify-center relative z-10">
+                        <i class="fas fa-chart-line text-white text-3xl"></i>
+                    </div>
+                    <div class="absolute -top-2 -right-2 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                        <span class="text-white text-sm font-bold">+</span>
+                    </div>
+                </div>
+              
+                <p class="text-gray-600 font-medium">Aumento de Produtividade</p>
+                <p class="text-sm text-gray-500 mt-2">Cultivos mais eficientes com recomendações personalizadas</p>
+            </div>
+            
+            <!-- Redução de Perdas -->
+            <div class="text-center fade-in">
+                <div class="relative w-24 h-24 mx-auto mb-4">
+                    <div class="absolute inset-0 rounded-full bg-accent opacity-20"></div>
+                    <div class="w-24 h-24 rounded-full bg-accent flex items-center justify-center relative z-10">
+                        <i class="fas fa-bug text-white text-3xl"></i>
+                    </div>
+                    <div class="absolute -top-2 -right-2 w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
+                        <span class="text-white text-sm font-bold">-</span>
+                    </div>
+                </div>
+           
+                <p class="text-gray-600 font-medium">Redução de Perdas</p>
+                <p class="text-sm text-gray-500 mt-2">Menos danos por pragas com alertas preventivos</p>
+            </div>
+            
+            <!-- Redução Logística -->
+            <div class="text-center fade-in">
+                <div class="relative w-24 h-24 mx-auto mb-4">
+                    <div class="absolute inset-0 rounded-full bg-primary opacity-20"></div>
+                    <div class="w-24 h-24 rounded-full bg-primary flex items-center justify-center relative z-10">
+                        <i class="fas fa-truck text-white text-3xl"></i>
+                    </div>
+                    <div class="absolute -top-2 -right-2 w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
+                        <span class="text-white text-sm font-bold">-</span>
+                    </div>
+                </div>
+           
+                <p class="text-gray-600 font-medium">Perdas Logísticas</p>
+                <p class="text-sm text-gray-500 mt-2">Melhor planejamento de transporte e comercialização</p>
+            </div>
+        </div>
+
+        <!-- Cards de Impacto Detalhado -->
+        <div class="mt-16 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Card 1: Impacto Econômico -->
+            <div class="bg-gradient-to-br from-green-50 to-light rounded-xl p-6 fade-in">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center mr-4">
+                        <i class="fas fa-dollar-sign text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-dark">Impacto Econômico</h3>
+                </div>
+                <p class="text-gray-600">
+                    Potencial de aumentar a renda dos agricultores em até <span class="font-bold text-primary">50%</span> através 
+                    da redução de perdas e aumento da produtividade, contribuindo para o desenvolvimento 
+                    econômico local e nacional.
+                </p>
+            </div>
+
+            <!-- Card 2: Impacto Social -->
+            <div class="bg-gradient-to-br from-orange-50 to-light rounded-xl p-6 fade-in">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 rounded-full bg-secondary flex items-center justify-center mr-4">
+                        <i class="fas fa-users text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-dark">Impacto Social</h3>
+                </div>
+                <p class="text-gray-600">
+                    Empoderamento de <span class="font-bold text-primary">milhares de agricultores familiares</span> com 
+                    tecnologia acessível, promovendo segurança alimentar e reduzindo a dependência 
+                    de importações de alimentos básicos.
+                </p>
+            </div>
+        </div>
+
+        <!-- Linha do Tempo de Impacto -->
+        <div class="mt-16 fade-in">
+            <h3 class="text-2xl font-bold text-center mb-8 text-dark">Evolução do Impacto Projetado</h3>
+            <div class="max-w-4xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-center space-y-6 md:space-y-0">
+                    <!-- Ano 1 -->
+                    <div class="text-center flex-1">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-primaryLight flex items-center justify-center text-white font-bold text-lg">
+                            1º Ano
+                        </div>
+                        <h4 class="font-bold text-dark mb-2">Piloto em 3 Províncias</h4>
+                        <p class="text-sm text-gray-600">+5.000 agricultores impactados</p>
+                    </div>
+                    
+                    <div class="hidden md:block w-12 h-1 bg-primaryLight mx-4"></div>
+                    <div class="md:hidden w-1 h-12 bg-primaryLight mx-auto"></div>
+                    
+                    <!-- Ano 2 -->
+                    <div class="text-center flex-1">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-primary flex items-center justify-center text-white font-bold text-lg">
+                            2º Ano
+                        </div>
+                        <h4 class="font-bold text-dark mb-2">Expansão Nacional</h4>
+                        <p class="text-sm text-gray-600">+50.000 agricultores impactados</p>
+                    </div>
+                    
+                    <div class="hidden md:block w-12 h-1 bg-primaryLight mx-4"></div>
+                    <div class="md:hidden w-1 h-12 bg-primaryLight mx-auto"></div>
+                    
+                    <!-- Ano 3 -->
+                    <div class="text-center flex-1">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-dark flex items-center justify-center text-white font-bold text-lg">
+                            3º Ano
+                        </div>
+                        <h4 class="font-bold text-dark mb-2">Internacionalização</h4>
+                        <p class="text-sm text-gray-600">+200.000 agricultores impactados</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Citação Inspiradora -->
+        <div class="mt-16 text-center fade-in">
+            <div class="max-w-2xl mx-auto">
+                <div class="text-6xl text-primaryLight mb-4">"</div>
+                <p class="text-xl italic text-dark mb-6">
+                    A KULUXA representa não apenas uma solução tecnológica, mas uma ponte para 
+                    conectar o potencial agrícola de Angola com o futuro da agricultura inteligente 
+                    e sustentável.
+                </p>
+                <div class="w-24 h-1 bg-primary mx-auto"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- Futuro -->
+<section id="futuro" class="py-16 bg-light section-highlight">
+    <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-4 text-dark">Visão Conceitual</h2>
+        <p class="text-lg text-gray-600 text-center mb-12 max-w-2xl mx-auto">
+            Esta proposta representa uma solução tecnológica inovadora com potencial para transformar 
+            a agricultura em Angola através de dados da NASA
+        </p>
+        
+        <div class="max-w-4xl mx-auto">
+            <!-- Fase 1: Conceito e Validação -->
+            <div class="flex flex-col md:flex-row items-center mb-12 fade-in">
+                <div class="md:w-1/3 text-center md:text-right mb-6 md:mb-0">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary text-white text-2xl font-bold">
+                        1
+                    </div>
+                </div>
+                <div class="md:w-2/3 md:pl-8">
+                    <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-primary">
+                        <h3 class="text-xl font-bold mb-3 text-dark">Conceito e Validação</h3>
+                        <p class="text-gray-600 mb-4">
+                            Desenvolvimento do protótipo funcional e validação técnica da integração 
+                            com dados da NASA para soluções agrícolas específicas do contexto angolano.
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Protótipo Funcional</span>
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Validação Técnica</span>
+                            <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">Dados NASA</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Fase 2: Implementação Piloto -->
+            <div class="flex flex-col md:flex-row items-center mb-12 fade-in">
+                <div class="md:w-1/3 text-center md:text-right mb-6 md:mb-0 order-2 md:order-1">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primaryLight text-white text-2xl font-bold">
+                        2
+                    </div>
+                </div>
+                <div class="md:w-2/3 md:pr-8 order-1 md:order-2">
+                    <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-primaryLight">
+                        <h3 class="text-xl font-bold mb-3 text-dark">Implementação Piloto</h3>
+                        <p class="text-gray-600 mb-4">
+                            Teste em pequena escala com comunidades agrícolas para refinar a solução 
+                            e demonstrar o valor prático da plataforma KULUXA.
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm">Teste Comunitário</span>
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Validação do Usuário</span>
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Refinamento</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Fase 3: Escalonamento -->
+            <div class="flex flex-col md:flex-row items-center fade-in">
+                <div class="md:w-1/3 text-center md:text-right mb-6 md:mb-0">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-secondary text-white text-2xl font-bold">
+                        3
+                    </div>
+                </div>
+                <div class="md:w-2/3 md:pl-8">
+                    <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-secondary">
+                        <h3 class="text-xl font-bold mb-3 text-dark">Escalonamento e Impacto</h3>
+                        <p class="text-gray-600 mb-4">
+                            Expansão da solução para alcançar mais agricultores e integrar com 
+                            iniciativas públicas e privadas de desenvolvimento agrícola.
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">Expansão</span>
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Parcerias</span>
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Impacto Ampliado</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Destaque de Inovação -->
+        <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 fade-in">
+            <div class="text-center">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-primaryLight flex items-center justify-center">
+                    <i class="fas fa-satellite text-white text-2xl"></i>
+                </div>
+                <h4 class="font-bold text-dark mb-2">Tecnologia Espacial</h4>
+                <p class="text-gray-600 text-sm">Utilização de dados da NASA para soluções terrestres</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-primary flex items-center justify-center">
+                    <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                </div>
+                <h4 class="font-bold text-dark mb-2">Acessibilidade</h4>
+                <p class="text-gray-600 text-sm">Soluções que funcionam mesmo com internet limitada</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-secondary flex items-center justify-center">
+                    <i class="fas fa-leaf text-white text-2xl"></i>
+                </div>
+                <h4 class="font-bold text-dark mb-2">Sustentabilidade</h4>
+                <p class="text-gray-600 text-sm">Agricultura mais eficiente e menos desperdício</p>
+            </div>
+        </div>
+
+        <!-- Mensagem Final -->
+        <div class="text-center mt-12 fade-in">
+            <div class="bg-white rounded-xl p-8 shadow-md max-w-2xl mx-auto">
+                <div class="text-5xl mb-4 text-primaryLight">🌱</div>
+                <h3 class="text-2xl font-bold mb-4 text-dark">Uma Proposta Concreta para o Futuro</h3>
+                <p class="text-gray-600 mb-6">
+                    Esta solução demonstra como a tecnologia pode ser aplicada de forma prática 
+                    e acessível para enfrentar desafios reais da agricultura angolana, usando 
+                    dados globais para criar impactos locais significativos.
+                </p>
+                <div class="w-24 h-1 bg-primary mx-auto"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- Call to Action -->
+    <section class="py-16 bg-dark text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold mb-6">Junte-se à Revolução Agrícola</h2>
+            <p class="text-xl mb-10 max-w-2xl mx-auto">Participe na transformação da agricultura em Angola com tecnologia acessível e inteligente.</p>
+            
+            <div class="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-6 mb-12">
+                <button class="bg-primary text-white px-8 py-3 rounded-lg text-lg font-medium hover:bg-primaryLight transition transform hover:-translate-y-1">Quero Apoiar</button>
+                <button class="bg-secondary text-white px-8 py-3 rounded-lg text-lg font-medium hover:bg-orange-600 transition transform hover:-translate-y-1">Quero Testar</button>
+            </div>
+            
+            <div class="flex flex-col md:flex-row justify-center items-center space-y-6 md:space-y-0 md:space-x-12">
+                <div class="flex items-center">
+                    <i class="fab fa-whatsapp text-2xl mr-3 text-primaryLight"></i>
+                    <span>+244 123 456 789</span>
+                </div>
+                <div class="flex items-center">
+                    <i class="fas fa-envelope text-2xl mr-3 text-primaryLight"></i>
+                    <span>contato@kuluxa.com</span>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-dark hover:bg-primaryLight hover:text-white transition">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-dark hover:bg-primaryLight hover:text-white transition">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-dark hover:bg-primaryLight hover:text-white transition">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center mb-4 md:mb-0">
+                    <i class="fas fa-seedling text-primaryLight text-2xl mr-2"></i>
+                    <span class="text-xl font-bold">KULUXA</span>
+                </div>
+                <div class="text-center md:text-right">
+                    <p class="text-gray-400">Desenvolvido com paixão para transformar a agricultura em Angola</p>
+                    <p class="text-gray-400 mt-2">© 2025 KULUXA. Todos os direitos reservados.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <!-- Modal 1 -->
+    <div id="modal1" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal1')">&times;</span>
+            <div class="text-5xl mb-4 text-accent">🚰</div>
+            <h3 class="text-2xl font-bold mb-4 text-dark">Falta de acesso à água para irrigação</h3>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Problema</h4>
+                <p class="text-gray-700">Agricultores perdem colheitas porque dependem só da chuva.</p>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Solução</h4>
+                <p class="text-gray-700">Plataforma que cruza dados de satélite da NASA (chuvas, umidade do solo) para prever a necessidade de irrigação.</p>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Funcionamento</h4>
+                <ul class="list-disc pl-5 text-gray-700 space-y-2">
+                    <li>Agricultor sem internet recebe <strong>alerta via SMS</strong>: "Próxima semana será seca → regue mais esta semana".</li>
+                    <li>Para quem tem smartphone: app mostra mapas de umidade e recomendações diárias.</li>
+                    <li>Para cooperativas e extensionistas: relatórios simples em PDF para imprimir e partilhar.</li>
+                </ul>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Impacto</h4>
+                <p class="text-gray-700">Agricultor planeja irrigação 30% mais eficiente e reduz perdas por seca.</p>
+            </div>
+            
+            <div>
+                <h4 class="font-bold text-lg mb-2 text-primary">Futuro</h4>
+                <p class="text-gray-700">Integração com sensores locais de baixo custo (baldes medidores de chuva ou sensores de solo com Arduino/ESP32).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2 -->
+    <div id="modal2" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal2')">&times;</span>
+            <div class="text-5xl mb-4 text-secondary">⚙️</div>
+            <h3 class="text-2xl font-bold mb-4 text-dark">Baixa produtividade por falta de tecnologia</h3>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Problema</h4>
+                <p class="text-gray-700">Agricultura ainda é manual e pouco eficiente.</p>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Solução</h4>
+                <p class="text-gray-700">Sistema que transforma dados de produtividade da NASA (NDVI, clima, solos) em <strong>recomendações práticas e fáceis</strong>.</p>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Funcionamento</h4>
+                <ul class="list-disc pl-5 text-gray-700 space-y-2">
+                    <li>Agricultor recebe SMS: "Esta semana → plante feijão nesta área, milho na outra."</li>
+                    <li>Para quem tem celular com internet: dashboard simples com <strong>ícones coloridos</strong> (verde = produtivo, vermelho = precisa trocar cultura).</li>
+                    <li>Extensionistas recebem relatórios traduzidos para linguagem simples.</li>
+                </ul>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Impacto</h4>
+                <p class="text-gray-700">Aumenta produtividade em até 20% só com melhor planejamento.</p>
+            </div>
+            
+            <div>
+                <h4 class="font-bold text-lg mb-2 text-primary">Futuro</h4>
+                <p class="text-gray-700">Integração com IA para recomendações automáticas personalizadas e em voz (mensagens de áudio em dialetos locais).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3 -->
+    <div id="modal3" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal3')">&times;</span>
+            <div class="text-5xl mb-4 text-primary">🐛</div>
+            <h3 class="text-2xl font-bold mb-4 text-dark">Pragas e doenças nas plantações</h3>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Problema</h4>
+                <p class="text-gray-700">Agricultores só percebem pragas quando já se espalharam.</p>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Solução</h4>
+                <p class="text-gray-700">Sistema que cruza dados climáticos da NASA (temperatura, umidade, vento) para prever risco de pragas em cada região.</p>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Funcionamento</h4>
+                <ul class="list-disc pl-5 text-gray-700 space-y-2">
+                    <li>SMS para agricultor: "Alerta → risco de gafanhoto alto nesta semana. Aplique cinzas ou produto X barato disponível no mercado."</li>
+                    <li>App mostra "mapa de risco" colorido para quem tem smartphone.</li>
+                    <li>Extensionistas podem imprimir relatórios de risco e distribuir em aldeias.</li>
+                </ul>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Impacto</h4>
+                <p class="text-gray-700">Prevenção pode salvar até 40% da produção.</p>
+            </div>
+            
+            <div>
+                <h4 class="font-bold text-lg mb-2 text-primary">Futuro</h4>
+                <p class="text-gray-700">Banco de dados nacional de pragas, com histórico de surtos, construído <strong>coletivamente</strong> a partir de dados satelitais + relatos de agricultores.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4 -->
+    <div id="modal4" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal4')">&times;</span>
+            <div class="text-5xl mb-4 text-accent">🚛</div>
+            <h3 class="text-2xl font-bold mb-4 text-dark">Dificuldade de escoar os produtos (logística)</h3>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Problema</h4>
+                <p class="text-gray-700">Agricultores não conseguem vender no tempo certo e perdem produtos.</p>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Solução</h4>
+                <p class="text-gray-700">Plataforma que junta dados climáticos + acessibilidade de estradas (NASA + OpenStreetMap) para planejar transporte.</p>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Funcionamento</h4>
+                <ul class="list-disc pl-5 text-gray-700 space-y-2">
+                    <li>Agricultor recebe SMS: "Melhor dia para transportar mandioca é quinta-feira → clima estável e estrada seca."</li>
+                    <li>Extensionistas/cooperativas usam app para planejar rotas e organizar <strong>caronas comunitárias de transporte</strong>.</li>
+                </ul>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Impacto</h4>
+                <p class="text-gray-700">Reduz perdas em até 30% dos produtos e aumenta renda do agricultor.</p>
+            </div>
+            
+            <div>
+                <h4 class="font-bold text-lg mb-2 text-primary">Futuro</h4>
+                <p class="text-gray-700">Evoluir para marketplace digital <strong>via SMS</strong> (produtor manda: "Tenho 50 sacos de milho", comprador recebe alerta).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5 -->
+    <div id="modal5" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal5')">&times;</span>
+            <div class="text-5xl mb-4 text-secondary">🛒</div>
+            <h3 class="text-2xl font-bold mb-4 text-dark">Dependência de importações</h3>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Problema</h4>
+                <p class="text-gray-700">Mesmo com terra fértil, ainda importamos muito alimento.</p>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Solução</h4>
+                <p class="text-gray-700">Plataforma de planejamento agrícola que usa dados da NASA (chuvas, solos, clima) para recomendar culturas estratégicas por província.</p>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Funcionamento</h4>
+                <ul class="list-disc pl-5 text-gray-700 space-y-2">
+                    <li>Agricultor recebe SMS: "Na sua zona, arroz e feijão dão melhor que milho este ano."</li>
+                    <li>Extensionistas recebem relatórios provinciais com recomendações para planejar culturas em larga escala.</li>
+                    <li>Governo pode acessar plataforma web com <strong>mapa nacional de culturas sugeridas</strong>.</li>
+                </ul>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="font-bold text-lg mb-2 text-primary">Impacto</h4>
+                <p class="text-gray-700">Reduz importações, aumenta autossuficiência alimentar.</p>
+            </div>
+            
+            <div>
+                <h4 class="font-bold text-lg mb-2 text-primary">Futuro</h4>
+                <p class="text-gray-700">Expansão para políticas públicas e exportação planejada com base nos dados.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Splash Screen
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('splashScreen').style.display = 'none';
+                document.getElementById('overlayCard').style.display = 'flex';
+            }, 3000);
+        });
+
+        // Overlay Card
+        function closeOverlay() {
+            document.getElementById('overlayCard').style.display = 'none';
+        }
+
+        // Modals
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Mobile Menu
+        const mobileMenuButton = document.getElementById('mobileMenuButton');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const closeMobileMenuButton = document.getElementById('closeMobileMenu');
+
+        function toggleMobileMenu() {
+            mobileMenu.classList.toggle('open');
+            mobileMenuButton.classList.toggle('active');
+        }
+
+        function closeMobileMenu() {
+            mobileMenu.classList.remove('open');
+            mobileMenuButton.classList.remove('active');
+        }
+
+        mobileMenuButton.addEventListener('click', toggleMobileMenu);
+        closeMobileMenuButton.addEventListener('click', closeMobileMenu);
+
+        // Nav Scroll Effect
+        const navbar = document.getElementById('navbar');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 100) {
+                navbar.classList.remove('nav-transparent');
+                navbar.classList.add('nav-scrolled');
+            } else {
+                navbar.classList.remove('nav-scrolled');
+                navbar.classList.add('nav-transparent');
+            }
+
+            // Ativar link da seção atual
+            let currentSection = '';
+            const sections = document.querySelectorAll('section');
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                const sectionHeight = section.clientHeight;
+                if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                    currentSection = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${currentSection}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Fade-in Animation
+        const fadeElements = document.querySelectorAll('.fade-in');
+        const sectionHighlights = document.querySelectorAll('.section-highlight');
+
+        function checkFade() {
+            fadeElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('visible');
+                }
+            });
+
+            sectionHighlights.forEach(section => {
+                const sectionTop = section.getBoundingClientRect().top;
+                const sectionVisible = 300;
+
+                if (sectionTop < window.innerHeight - sectionVisible) {
+                    section.classList.add('visible');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', checkFade);
+        window.addEventListener('load', checkFade);
+
+        // Counter Animation
+        function animateCounter(elementId, targetValue, duration = 2000) {
+            const element = document.getElementById(elementId);
+            let start = 0;
+            const increment = targetValue / (duration / 16);
+            
+            const timer = setInterval(() => {
+                start += increment;
+                if (start >= targetValue) {
+                    element.textContent = targetValue + "%";
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(start) + "%";
+                }
+            }, 16);
+        }
+
+        // Iniciar contadores quando a seção de impacto estiver visível
+        const impactoSection = document.getElementById('impacto');
+        let countersStarted = false;
+
+        function startCounters() {
+            if (!countersStarted && isElementInViewport(impactoSection)) {
+                animateCounter('counter1', 30);
+                animateCounter('counter2', 20);
+                animateCounter('counter3', 40);
+                animateCounter('counter4', 30);
+                countersStarted = true;
+            }
+        }
+
+        function isElementInViewport(el) {
+            const rect = el.getBoundingClientRect();
+            return (
+                rect.top <= (window.innerHeight || document.documentElement.clientHeight) &&
+                rect.bottom >= 0
+            );
+        }
+
+        window.addEventListener('scroll', startCounters);
+        window.addEventListener('load', startCounters);
+
+        // Smooth scrolling para links de navegação
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });   
+                }
+            });
+        });
+    </script>
+</body>
+</html>

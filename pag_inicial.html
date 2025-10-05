@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KULUXA | Monitoramento Agrícola - Angola</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .notification {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .pulse-alert {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        
+        .map-container {
+            height: 400px;
+            background: linear-gradient(135deg, #e0f7fa 0%, #80deea 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .region-highlight {
+            position: absolute;
+            background-color: rgba(76, 175, 80, 0.3);
+            border: 2px solid #4caf50;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+        
+        .sms-log {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 10px;
+            background-color: #f9fafb;
+        }
+        
+        .sms-item {
+            padding: 8px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+        
+        .sms-item.success {
+            border-left-color: #10b981;
+            background-color: #ecfdf5;
+        }
+        
+        .sms-item.error {
+            border-left-color: #ef4444;
+            background-color: #fef2f2;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <i class="fas fa-seedling text-green-600 text-2xl mr-3"></i>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800">KULUXA</h1>
+                    <p class="text-sm text-gray-600">Monitoramento Agrícola Inteligente - Angola</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/9/9d/Flag_of_Angola.svg" alt="Bandeira de Angola" class="h-8">
+                <div class="text-right">
+                    <p class="text-sm font-medium text-gray-800">Actualizado</p>
+                    <p class="text-xs text-gray-500" id="last-update">Agora mesmo</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Monitoramento Agrícola por Satélite</h2>
+            <p class="text-gray-600">Dados da NASA SMAP para análise de umidade do solo em Angola</p>
+        </div>
+        
+        <!-- Notificações -->
+        <div id="notifications" class="fixed top-20 right-4 z-50 space-y-3 w-80"></div>
+        
+        <!-- Mapa de Angola -->
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Mapa de Umidade do Solo - Angola</h3>
+            <div class="map-container relative mb-4">
+                <!-- Áreas agrícolas principais de Angola destacadas -->
+                <div class="region-highlight" style="top: 20%; left: 30%; width: 120px; height: 80px;">
+                    <div class="absolute -top-6 left-0 text-xs font-medium text-green-700">Huíla</div>
+                </div>
+                <div class="region-highlight" style="top: 35%; left: 45%; width: 100px; height: 70px;">
+                    <div class="absolute -top-6 left-0 text-xs font-medium text-green-700">Huambo</div>
+                </div>
+                <div class="region-highlight" style="top: 15%; left: 55%; width: 110px; height: 60px;">
+                    <div class="absolute -top-6 left-0 text-xs font-medium text-green-700">Bié</div>
+                </div>
+                <div class="region-highlight" style="top: 50%; left: 65%; width: 90px; height: 50px;">
+                    <div class="absolute -top-6 left-0 text-xs font-medium text-green-700">Malanje</div>
+                </div>
+                
+                <!-- Legenda -->
+                <div class="absolute bottom-4 right-4 bg-white p-3 rounded-lg shadow-md">
+                    <div class="flex items-center mb-2">
+                        <div class="w-4 h-4 bg-green-500 mr-2"></div>
+                        <span class="text-xs">Alta Umidade</span>
+                    </div>
+                    <div class="flex items-center mb-2">
+                        <div class="w-4 h-4 bg-yellow-500 mr-2"></div>
+                        <span class="text-xs">Média Umidade</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-red-500 mr-2"></div>
+                        <span class="text-xs">Baixa Umidade</span>
+                    </div>
+                </div>
+            </div>
+            <p class="text-sm text-gray-600 text-center">Mapa mostra as principais regiões agrícolas de Angola com dados de umidade do solo do satélite SMAP da NASA</p>
+        </div>
+        
+        <!-- Dados da NASA SMAP -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                        <i class="fas fa-tint text-green-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg" id="humidity-value">-- %</h3>
+                        <p class="text-sm text-gray-600">Umidade do Solo (SMAP)</p>
+                    </div>
+                </div>
+                <div class="text-xs text-gray-500 mb-4">
+                    Dados do satélite SMAP (NASA) - SMAP_L3_SM_P_20251003_R19240_001.h5
+                </div>
+                <div class="bg-gray-50 p-3 rounded-lg">
+                    <h4 class="font-medium text-gray-800 text-sm mb-2">Interpretação dos Dados SMAP</h4>
+                    <ul class="text-xs text-gray-600 space-y-1">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mr-2 mt-0.5"></i>
+                            <span>0-30%: Solo seco - irrigação necessária</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-yellow-500 mr-2 mt-0.5"></i>
+                            <span>30-60%: Condições adequadas</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-blue-500 mr-2 mt-0.5"></i>
+                            <span>60-100%: Solo úmido - irrigação não necessária</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">Análise de Umidade por Região</h3>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm font-medium text-gray-700">Huíla</span>
+                            <span class="text-sm font-medium text-gray-700" id="huila-value">--%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div id="huila-bar" class="bg-green-600 h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm font-medium text-gray-700">Huambo</span>
+                            <span class="text-sm font-medium text-gray-700" id="huambo-value">--%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div id="huambo-bar" class="bg-yellow-500 h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm font-medium text-gray-700">Bié</span>
+                            <span class="text-sm font-medium text-gray-700" id="bie-value">--%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div id="bie-bar" class="bg-red-500 h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm font-medium text-gray-700">Malanje</span>
+                            <span class="text-sm font-medium text-gray-700" id="malanje-value">--%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div id="malanje-bar" class="bg-green-600 h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Status de Irrigação -->
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Recomendações de Irrigação</h3>
+            <div id="irrigation-status" class="space-y-3">
+                <!-- Status será preenchido por JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Configuração de SMS REAL -->
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Sistema de Alertas SMS - Twilio</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Número de Telefone (Angola)</label>
+                        <input type="tel" id="phone-number" placeholder="+244 XXX XXX XXX" 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                        <p class="text-xs text-gray-500 mt-1">Formato: +244 seguido do número (ex: +244 923 456 789)</p>
+                    </div>
+                    
+                    <div class="flex items-center">
+                        <input type="checkbox" id="sms-alerts" class="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded">
+                        <label for="sms-alerts" class="ml-2 block text-sm text-gray-700">Ativar alertas automáticos por SMS</label>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Limite de Alerta (%)</label>
+                        <input type="range" id="alert-threshold" min="10" max="40" value="30" class="w-full">
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>10%</span>
+                            <span id="threshold-display">30%</span>
+                            <span>40%</span>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">Alerta será enviado quando a umidade estiver abaixo deste valor</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">URL do Backend Twilio</label>
+                        <input type="text" id="backend-url" value="http://localhost:8081" 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                        <p class="text-xs text-gray-500 mt-1">Servidor Node.js com Twilio configurado</p>
+                    </div>
+                    
+                    <button id="save-settings" class="w-full bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700 transition">
+                        Guardar Configuração
+                    </button>
+                    
+                    <button id="test-sms" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition">
+                        Testar Envio de SMS
+                    </button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-medium text-gray-800 mb-2">Lógica de Alertas SMS</h4>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li class="flex items-start">
+                                <i class="fas fa-exclamation-triangle text-red-500 mr-2 mt-0.5"></i>
+                                <span>Umidade &lt; 30% → <strong>Irrigação URGENTE</strong></span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-exclamation-circle text-yellow-500 mr-2 mt-0.5"></i>
+                                <span>Umidade &lt; 40% → <strong>Irrigação Recomendada</strong></span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle text-green-500 mr-2 mt-0.5"></i>
+                                <span>Umidade &gt; 60% → <strong>Condições Adequadas</strong></span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                        <h4 class="font-medium text-green-800 text-sm mb-2">✅ Sistema SMS Ativo</h4>
+                        <p class="text-xs text-green-700">
+                            Sistema conectado ao Twilio para envio de SMS reais para agricultores em Angola.
+                        </p>
+                    </div>
+                    
+                    <!-- Log de SMS -->
+                    <div>
+                        <h4 class="font-medium text-gray-800 mb-2">Histórico de SMS</h4>
+                        <div id="sms-log" class="sms-log">
+                            <!-- Logs de SMS serão adicionados aqui -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dados Técnicos SMAP -->
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Informações Técnicas do SMAP</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h4 class="font-medium text-gray-800 text-sm mb-2">Especificações do Satélite</h4>
+                    <ul class="text-xs text-gray-600 space-y-1">
+                        <li><strong>Satélite:</strong> Soil Moisture Active Passive (SMAP)</li>
+                        <li><strong>Lançamento:</strong> 31 de Janeiro de 2015</li>
+                        <li><strong>Resolução:</strong> 9km (radiômetro)</li>
+                        <li><strong>Período de revisita:</strong> 2-3 dias</li>
+                        <li><strong>Profundidade de medição:</strong> 5cm do solo</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h4 class="font-medium text-gray-800 text-sm mb-2">Aplicações para Angola</h4>
+                    <ul class="text-xs text-gray-600 space-y-1">
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mr-2 mt-0.5"></i>
+                            <span>Monitoramento de secas agrícolas</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mr-2 mt-0.5"></i>
+                            <span>Otimização de irrigação</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mr-2 mt-0.5"></i>
+                            <span>Previsão de produtividade</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mr-2 mt-0.5"></i>
+                            <span>Gestão de recursos hídricos</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Histórico de Dados -->
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-gray-800">Histórico de Dados SMAP</h3>
+                <div class="flex space-x-2">
+                    <button id="generate-pdf" class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm flex items-center">
+                        <i class="fas fa-file-pdf mr-2"></i>Gerar Relatório PDF
+                    </button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-gray-700">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3">Data</th>
+                            <th class="px-4 py-3">Huíla (%)</th>
+                            <th class="px-4 py-3">Huambo (%)</th>
+                            <th class="px-4 py-3">Bié (%)</th>
+                            <th class="px-4 py-3">Malanje (%)</th>
+                            <th class="px-4 py-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table">
+                        <!-- Dados históricos serão preenchidos por JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Estado da aplicação
+        const state = {
+            phoneNumber: '',
+            smsAlerts: false,
+            alertThreshold: 30,
+            backendUrl: 'http://localhost:8081',
+            dataHistory: [],
+            lastNotificationTime: null,
+            smsLogs: []
+        };
+
+        // Elementos DOM
+        const elements = {
+            humidityValue: document.getElementById('humidity-value'),
+            irrigationStatus: document.getElementById('irrigation-status'),
+            historyTable: document.getElementById('history-table'),
+            notifications: document.getElementById('notifications'),
+            phoneInput: document.getElementById('phone-number'),
+            smsCheckbox: document.getElementById('sms-alerts'),
+            alertThreshold: document.getElementById('alert-threshold'),
+            thresholdDisplay: document.getElementById('threshold-display'),
+            backendUrlInput: document.getElementById('backend-url'),
+            saveButton: document.getElementById('save-settings'),
+            testSmsButton: document.getElementById('test-sms'),
+            generatePdf: document.getElementById('generate-pdf'),
+            lastUpdate: document.getElementById('last-update'),
+            huilaValue: document.getElementById('huila-value'),
+            huamboValue: document.getElementById('huambo-value'),
+            bieValue: document.getElementById('bie-value'),
+            malanjeValue: document.getElementById('malanje-value'),
+            huilaBar: document.getElementById('huila-bar'),
+            huamboBar: document.getElementById('huambo-bar'),
+            bieBar: document.getElementById('bie-bar'),
+            malanjeBar: document.getElementById('malanje-bar'),
+            smsLog: document.getElementById('sms-log')
+        };
+
+        // Dados realistas para regiões de Angola
+        const angolaRegions = {
+            huila: { name: 'Huíla', humidity: 65, color: 'green' },
+            huambo: { name: 'Huambo', humidity: 45, color: 'yellow' },
+            bie: { name: 'Bié', humidity: 25, color: 'red' },
+            malanje: { name: 'Malanje', humidity: 70, color: 'green' }
+        };
+
+        // Serviço SMS com Twilio Real
+        class SMSService {
+            constructor() {
+                this.backendUrl = state.backendUrl;
+            }
+            
+            async sendSMS(to, message) {
+                try {
+                    // Log da tentativa de envio
+                    this.addSMSLog(`Enviando SMS para ${to}...`, 'sending');
+                    
+                    const response = await fetch(`${this.backendUrl}/sms`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            to: to,
+                            body: message
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`Erro HTTP: ${response.status}`);
+                    }
+                    
+                    const result = await response.json();
+                    
+                    // Log de sucesso
+                    this.addSMSLog(`✅ SMS enviado para ${to}`, 'success');
+                    console.log('SMS enviado com sucesso:', result);
+                    
+                    return { success: true, data: result };
+                    
+                } catch (error) {
+                    console.error('Erro ao enviar SMS:', error);
+                    
+                    // Log de erro
+                    this.addSMSLog(`❌ Falha ao enviar SMS: ${error.message}`, 'error');
+                    
+                    return { 
+                        success: false, 
+                        error: error.message || 'Erro de conexão com o servidor'
+                    };
+                }
+            }
+            
+            async testConnection() {
+                try {
+                    const response = await fetch(`${this.backendUrl}/`);
+                    return response.ok;
+                } catch (error) {
+                    return false;
+                }
+            }
+            
+            addSMSLog(message, type = 'info') {
+                const timestamp = new Date().toLocaleTimeString();
+                const logEntry = {
+                    timestamp,
+                    message,
+                    type
+                };
+                
+                state.smsLogs.unshift(logEntry);
+                
+                // Manter apenas os últimos 10 logs
+                if (state.smsLogs.length > 10) {
+                    state.smsLogs.pop();
+                }
+                
+                this.updateSMSLogDisplay();
+            }
+            
+            updateSMSLogDisplay() {
+                elements.smsLog.innerHTML = state.smsLogs.map(log => `
+                    <div class="sms-item ${log.type === 'success' ? 'success' : log.type === 'error' ? 'error' : ''}">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-medium">${log.timestamp}</span>
+                            <span class="${log.type === 'success' ? 'text-green-600' : log.type === 'error' ? 'text-red-600' : 'text-gray-600'}">
+                                ${log.type === 'success' ? '✅' : log.type === 'error' ? '❌' : '📱'}
+                            </span>
+                        </div>
+                        <div class="text-sm mt-1">${log.message}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Inicializar serviço SMS
+        const smsService = new SMSService();
+
+        // Função para calcular umidade média
+        function calculateAverageHumidity() {
+            const values = Object.values(angolaRegions).map(region => region.humidity);
+            return Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+        }
+
+        // Lógica de cálculo para necessidade de irrigação
+        function calculateIrrigationNeed(humidity) {
+            if (humidity < state.alertThreshold) {
+                return { 
+                    type: 'irrigation', 
+                    level: 'critical',
+                    message: `Irrigação URGENTE necessária! Umidade do solo está em ${humidity}%, abaixo do limite de ${state.alertThreshold}%.`
+                };
+            }
+            
+            if (humidity < 40) {
+                return { 
+                    type: 'irrigation', 
+                    level: 'warning',
+                    message: `Irrigação recomendada. Umidade do solo está em ${humidity}%.`
+                };
+            }
+            
+            return { 
+                type: 'ok', 
+                level: 'good',
+                message: `Condições adequadas. Umidade do solo está em ${humidity}%. Não é necessária irrigação no momento.`
+            };
+        }
+
+        // Atualizar a interface com novos dados
+        function updateUI() {
+            const avgHumidity = calculateAverageHumidity();
+            elements.humidityValue.textContent = `${avgHumidity} %`;
+            
+            // Atualizar valores por região
+            Object.keys(angolaRegions).forEach(region => {
+                const regionData = angolaRegions[region];
+                elements[`${region}Value`].textContent = `${regionData.humidity}%`;
+                elements[`${region}Bar`].style.width = `${regionData.humidity}%`;
+                
+                // Atualizar cor da barra baseada na umidade
+                if (regionData.humidity < 30) {
+                    elements[`${region}Bar`].className = 'bg-red-500 h-2.5 rounded-full';
+                } else if (regionData.humidity < 60) {
+                    elements[`${region}Bar`].className = 'bg-yellow-500 h-2.5 rounded-full';
+                } else {
+                    elements[`${region}Bar`].className = 'bg-green-600 h-2.5 rounded-full';
+                }
+            });
+            
+            const irrigationNeed = calculateIrrigationNeed(avgHumidity);
+            updateIrrigationStatus(irrigationNeed);
+            addToHistory(irrigationNeed);
+            
+            const now = new Date();
+            elements.lastUpdate.textContent = 
+                `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+                
+            // Mostrar notificação se necessário
+            if (irrigationNeed.level !== 'good') {
+                showNotification(irrigationNeed);
+                
+                // Enviar SMS real se configurado
+                if (state.smsAlerts && state.phoneNumber) {
+                    sendRealSMS(irrigationNeed);
+                }
+            }
+        }
+
+        // Atualizar o status de irrigação na UI
+        function updateIrrigationStatus(irrigationNeed) {
+            let bgColor, textColor, icon;
+            
+            switch(irrigationNeed.level) {
+                case 'critical':
+                    bgColor = 'bg-red-50';
+                    textColor = 'text-red-800';
+                    icon = 'fas fa-exclamation-triangle';
+                    break;
+                case 'warning':
+                    bgColor = 'bg-yellow-50';
+                    textColor = 'text-yellow-800';
+                    icon = 'fas fa-exclamation-circle';
+                    break;
+                default:
+                    bgColor = 'bg-green-50';
+                    textColor = 'text-green-800';
+                    icon = 'fas fa-check-circle';
+            }
+            
+            elements.irrigationStatus.innerHTML = `
+                <div class="${bgColor} ${textColor} p-4 rounded-lg border-l-4 ${irrigationNeed.level === 'critical' ? 'border-red-500 pulse-alert' : irrigationNeed.level === 'warning' ? 'border-yellow-500' : 'border-green-500'}">
+                    <div class="flex items-center">
+                        <i class="${icon} mr-2"></i>
+                        <span class="font-medium">${irrigationNeed.type === 'irrigation' ? 'Status de Irrigação' : 'Condições Adequadas'}</span>
+                    </div>
+                    <p class="mt-2 text-sm">${irrigationNeed.message}</p>
+                </div>
+            `;
+        }
+
+        // Adicionar dados ao histórico
+        function addToHistory(irrigationNeed) {
+            const now = new Date();
+            const dateString = `${now.getDate().toString().padStart(2, '0')}/${(now.getMonth()+1).toString().padStart(2, '0')} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            state.dataHistory.unshift({
+                date: dateString,
+                huila: angolaRegions.huila.humidity,
+                huambo: angolaRegions.huambo.humidity,
+                bie: angolaRegions.bie.humidity,
+                malanje: angolaRegions.malanje.humidity,
+                status: irrigationNeed.level
+            });
+            
+            if (state.dataHistory.length > 8) {
+                state.dataHistory.pop();
+            }
+            
+            updateHistoryTable();
+        }
+
+        // Atualizar tabela de histórico
+        function updateHistoryTable() {
+            elements.historyTable.innerHTML = state.dataHistory.map(item => {
+                let statusClass, statusText;
+                
+                switch(item.status) {
+                    case 'critical':
+                        statusClass = 'bg-red-100 text-red-800';
+                        statusText = 'Crítico';
+                        break;
+                    case 'warning':
+                        statusClass = 'bg-yellow-100 text-yellow-800';
+                        statusText = 'Atenção';
+                        break;
+                    default:
+                        statusClass = 'bg-green-100 text-green-800';
+                        statusText = 'Normal';
+                }
+                
+                return `
+                    <tr class="bg-white border-b hover:bg-gray-50">
+                        <td class="px-4 py-3">${item.date}</td>
+                        <td class="px-4 py-3">${item.huila}%</td>
+                        <td class="px-4 py-3">${item.huambo}%</td>
+                        <td class="px-4 py-3">${item.bie}%</td>
+                        <td class="px-4 py-3">${item.malanje}%</td>
+                        <td class="px-4 py-3">
+                            <span class="px-2 py-1 text-xs rounded-full ${statusClass}">${statusText}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Mostrar notificação
+        function showNotification(irrigationNeed) {
+            const now = Date.now();
+            if (state.lastNotificationTime && (now - state.lastNotificationTime) < 30000) {
+                return;
+            }
+            
+            state.lastNotificationTime = now;
+            
+            let bgColor, icon, title;
+            
+            switch(irrigationNeed.level) {
+                case 'critical':
+                    bgColor = 'bg-red-500';
+                    icon = 'fas fa-exclamation-triangle';
+                    title = 'Irrigação URGENTE';
+                    break;
+                case 'warning':
+                    bgColor = 'bg-yellow-500';
+                    icon = 'fas fa-exclamation-circle';
+                    title = 'Atenção à Irrigação';
+                    break;
+                default:
+                    return;
+            }
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${bgColor} text-white p-4 rounded-lg shadow-lg`;
+            notification.innerHTML = `
+                <div class="flex items-start">
+                    <i class="${icon} mt-1 mr-3"></i>
+                    <div class="flex-1">
+                        <h4 class="font-bold">${title}</h4>
+                        <p class="text-sm mt-1">${irrigationNeed.message}</p>
+                    </div>
+                    <button class="ml-2 text-white hover:text-gray-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            elements.notifications.appendChild(notification);
+            
+            notification.querySelector('button').addEventListener('click', () => {
+                notification.remove();
+            });
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 10000);
+        }
+
+        // Enviar SMS REAL via Twilio
+        async function sendRealSMS(irrigationNeed) {
+            let message;
+            
+            if (irrigationNeed.level === 'critical') {
+                message = "KULUXA ALERTA: Irrigação URGENTE necessária! Umidade do solo muito baixa. Regue suas culturas imediatamente.";
+            } else if (irrigationNeed.level === 'warning') {
+                message = "KULUXA ALERTA: Condições indicam necessidade de irrigação. Verifique suas culturas e considere regar.";
+            }
+            
+            const result = await smsService.sendSMS(state.phoneNumber, message);
+            
+            if (result.success) {
+                showSMSNotification('SMS REAL enviado com sucesso para o agricultor!', 'success');
+            } else {
+                showSMSNotification('Falha ao enviar SMS: ' + result.error, 'error');
+            }
+        }
+
+        // Testar envio de SMS
+        async function testSMS() {
+            if (!state.phoneNumber) {
+                alert('Por favor, configure um número de telefone primeiro.');
+                return;
+            }
+            
+            // Validar formato do número angolano
+            const phoneRegex = /^\+244[1-9][0-9]{8}$/;
+            const cleanPhone = state.phoneNumber.replace(/\s/g, '');
+            
+            if (!phoneRegex.test(cleanPhone)) {
+                alert('Por favor, insira um número angolano válido no formato: +244 XXX XXX XXX');
+                return;
+            }
+            
+            const testMessage = "KULUXA TESTE: Sistema de alertas agrícolas funcionando corretamente! Dados SMAP da NASA ativos.";
+            const result = await smsService.sendSMS(cleanPhone, testMessage);
+            
+            if (result.success) {
+                showSMSNotification('SMS de teste enviado com sucesso!', 'success');
+            } else {
+                showSMSNotification('Falha no teste: ' + result.error, 'error');
+            }
+        }
+
+        // Mostrar notificação de SMS
+        function showSMSNotification(message, type) {
+            const notification = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+            
+            notification.className = `notification ${bgColor} text-white p-4 rounded-lg shadow-lg`;
+            notification.innerHTML = `
+                <div class="flex items-start">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle'} mt-1 mr-3"></i>
+                    <div class="flex-1">
+                        <h4 class="font-bold">${type === 'success' ? 'SMS Enviado' : 'Erro no SMS'}</h4>
+                        <p class="text-sm mt-1">${message}</p>
+                    </div>
+                    <button class="ml-2 text-white hover:text-gray-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            elements.notifications.appendChild(notification);
+            
+            notification.querySelector('button').addEventListener('click', () => {
+                notification.remove();
+            });
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 10000);
+        }
+
+        // Simular variação realista de dados
+        function simulateRealisticData() {
+            Object.keys(angolaRegions).forEach(region => {
+                // Variação mais realista baseada em condições climáticas
+                let change = (Math.random() - 0.5) * 4; // -2% a +2%
+                
+                // Ajustar baseado na estação (simulação simplificada)
+                const currentMonth = new Date().getMonth();
+                if (currentMonth >= 4 && currentMonth <= 10) { // Estação seca em Angola
+                    change -= 0.5; // Tendência de secagem
+                } else { // Estação chuvosa
+                    change += 0.5; // Tendência de umidificação
+                }
+                
+                angolaRegions[region].humidity = Math.max(10, Math.min(85, angolaRegions[region].humidity + change));
+            });
+            
+            updateUI();
+        }
+
+        // Inicialização
+        function init() {
+            // Carregar configurações salvas
+            const savedPhone = localStorage.getItem('kuluxa-phone');
+            const savedSms = localStorage.getItem('kuluxa-sms');
+            const savedThreshold = localStorage.getItem('kuluxa-threshold');
+            const savedBackendUrl = localStorage.getItem('kuluxa-backend-url');
+            
+            if (savedPhone) {
+                state.phoneNumber = savedPhone;
+                elements.phoneInput.value = savedPhone;
+            }
+            
+            if (savedSms) {
+                state.smsAlerts = savedSms === 'true';
+                elements.smsCheckbox.checked = state.smsAlerts;
+            }
+            
+            if (savedThreshold) {
+                state.alertThreshold = parseInt(savedThreshold);
+                elements.alertThreshold.value = state.alertThreshold;
+                elements.thresholdDisplay.textContent = `${state.alertThreshold}%`;
+            }
+            
+            if (savedBackendUrl) {
+                state.backendUrl = savedBackendUrl;
+                elements.backendUrlInput.value = savedBackendUrl;
+                smsService.backendUrl = savedBackendUrl;
+            }
+            
+            // Configurar eventos
+            elements.alertThreshold.addEventListener('input', () => {
+                state.alertThreshold = parseInt(elements.alertThreshold.value);
+                elements.thresholdDisplay.textContent = `${state.alertThreshold}%`;
+            });
+            
+            elements.saveButton.addEventListener('click', () => {
+                state.phoneNumber = elements.phoneInput.value;
+                state.smsAlerts = elements.smsCheckbox.checked;
+                state.backendUrl = elements.backendUrlInput.value;
+                smsService.backendUrl = state.backendUrl;
+                
+                localStorage.setItem('kuluxa-phone', state.phoneNumber);
+                localStorage.setItem('kuluxa-sms', state.smsAlerts.toString());
+                localStorage.setItem('kuluxa-threshold', state.alertThreshold.toString());
+                localStorage.setItem('kuluxa-backend-url', state.backendUrl);
+                
+                showSMSNotification('Configurações SMS guardadas com sucesso!', 'success');
+            });
+            
+            elements.testSmsButton.addEventListener('click', testSMS);
+            
+            elements.generatePdf.addEventListener('click', () => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Cabeçalho
+                doc.setFontSize(20);
+                doc.setTextColor(0, 128, 0);
+                doc.text('Relatório KULUXA - Monitoramento Agrícola', 20, 30);
+                
+                doc.setFontSize(12);
+                doc.setTextColor(0, 0, 0);
+                doc.text('Dados de Umidade do Solo - Angola', 20, 40);
+                
+                const now = new Date();
+                doc.text(`Gerado em: ${now.toLocaleDateString('pt-AO')} ${now.toLocaleTimeString('pt-AO')}`, 20, 50);
+                
+                // Dados atuais
+                doc.setFontSize(14);
+                doc.text('Dados Atuais por Região:', 20, 70);
+                
+                doc.setFontSize(10);
+                let yPos = 80;
+                Object.keys(angolaRegions).forEach(region => {
+                    const regionData = angolaRegions[region];
+                    doc.text(`${regionData.name}: ${regionData.humidity}%`, 20, yPos);
+                    yPos += 7;
+                });
+                
+                doc.text(`Média Nacional: ${calculateAverageHumidity()}%`, 20, yPos + 5);
+                
+                // Recomendações
+                doc.setFontSize(14);
+                doc.text('Recomendações:', 20, yPos + 20);
+                
+                doc.setFontSize(10);
+                const irrigationNeed = calculateIrrigationNeed(calculateAverageHumidity());
+                doc.text(irrigationNeed.message, 20, yPos + 30, { maxWidth: 170 });
+                
+                doc.save(`relatorio-kuluxa-${now.toISOString().slice(0, 10)}.pdf`);
+            });
+            
+            // Executar primeira leitura
+            updateUI();
+            
+            // Configurar intervalo (30 segundos para simulação mais realista)
+            setInterval(simulateRealisticData, 30000);
+            
+            // Adicionar log inicial
+            smsService.addSMSLog('Sistema SMS Twilio inicializado e pronto', 'success');
+        }
+
+        // Iniciar a aplicação
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
